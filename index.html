@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史粘贴板</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 标题栏 -->
+        <header class="app-header">
+            <h1 class="app-title">历史粘贴板</h1>
+            <button id="settingsBtn" class="btn-settings">
+                <span class="settings-icon">⚙️</span>
+                设置
+            </button>
+        </header>
+
+        <!-- 搜索栏 -->
+        <div class="search-section">
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    class="search-input"
+                    placeholder="输入'别名'快速替换, 或直接搜索..."
+                    autocomplete="off"
+                >
+                <button id="searchBtn" class="btn-search">搜索</button>
+            </div>
+        </div>
+
+        <!-- 标签页 -->
+        <div class="tabs-section">
+            <button class="tab-btn active" data-tab="all" id="tabAll">
+                全部 <span class="tab-count" id="countAll">0</span>
+            </button>
+            <button class="tab-btn" data-tab="custom" id="tabCustom">
+                自定义内容 <span class="tab-count" id="countCustom">0</span>
+            </button>
+            <button class="tab-btn" data-tab="history" id="tabHistory">
+                粘贴板历史 <span class="tab-count" id="countHistory">0</span>
+            </button>
+        </div>
+
+        <!-- 内容列表 -->
+        <div class="content-section">
+            <div class="history-list" id="historyList">
+                <!-- 历史记录项将动态插入这里 -->
+            </div>
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-icon">📋</div>
+                <p>暂无记录</p>
+            </div>
+        </div>
+
+        <!-- 底部快捷键说明 -->
+        <footer class="app-footer">
+            <div class="shortcuts-info">
+                <span>快捷键: Cmd+D(显示) Cmd+Shift+F(隐藏) Cmd+E(翻译)</span>
+                <span class="alias-hint">[别名:输入'别名'快速替换]</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 设置模态框 -->
+    <div id="settingsModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>设置</h2>
+                <button class="modal-close" id="closeSettingsBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3>自定义内容管理</h3>
+                    <p class="section-description">添加常用的粘贴板内容（如：常用密码、账号、代码片段、常用文本等），支持通过别名快速查找。自定义内容会显示在历史记录第4位之后。</p>
+                    <div class="custom-content-form">
+                        <input 
+                            type="text" 
+                            id="customContentInput" 
+                            class="form-input"
+                            placeholder="输入常用粘贴板内容..."
+                        >
+                        <input 
+                            type="text" 
+                            id="customAliasInput" 
+                            class="form-input"
+                            placeholder="输入别名（可选，如：微信密码、代码片段等）..."
+                        >
+                        <button id="addCustomBtn" class="btn-primary">添加内容</button>
+                    </div>
+                    <div class="custom-content-list-header">
+                        <span>自定义内容列表</span>
+                        <button id="refreshCustomBtn" class="btn-refresh">刷新</button>
+                    </div>
+                    <div class="custom-content-list" id="customContentList">
+                        <!-- 自定义内容项将动态插入这里 -->
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h3>快捷键设置</h3>
+                    <div class="shortcut-item">
+                        <div class="shortcut-info">
+                            <label>显示粘贴板历史</label>
+                            <span class="shortcut-desc">快速显示历史记录窗口</span>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="shortcutShowWindow" 
+                            class="shortcut-input"
+                            readonly
+                        >
+                        <button class="btn-test" data-shortcut="showWindow">测试</button>
+                    </div>
+                    <div class="shortcut-item">
+                        <div class="shortcut-info">
+                            <label>隐藏窗口</label>
+                            <span class="shortcut-desc">快速隐藏当前窗口</span>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="shortcutHideWindow" 
+                            class="shortcut-input"
+                            readonly
+                        >
+                        <button class="btn-test" data-shortcut="hideWindow">测试</button>
+                    </div>
+                    <div class="shortcut-item">
+                        <div class="shortcut-info">
+                            <label>翻译粘贴板内容</label>
+                            <span class="shortcut-desc">快速翻译当前粘贴板内容</span>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="shortcutTranslate" 
+                            class="shortcut-input"
+                            readonly
+                        >
+                        <button class="btn-test" data-shortcut="translate">测试</button>
+                    </div>
+                    <div class="shortcut-hint">
+                        <p>💡 提示：点击输入框后按下要设置的快捷键组合</p>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h3>历史记录设置</h3>
+                    <div class="settings-item">
+                        <label>最大历史记录数:</label>
+                        <input 
+                            type="number" 
+                            id="maxHistoryInput" 
+                            class="form-input-small"
+                            min="100"
+                            max="10000"
+                            value="1000"
+                        >
+                    </div>
+                    <button id="clearHistoryBtn" class="btn-danger">清空历史记录</button>
+                </div>
+                <div class="modal-footer">
+                    <button id="resetShortcutsBtn" class="btn-secondary">重置为默认值</button>
+                    <button id="saveSettingsBtn" class="btn-primary">保存配置</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
